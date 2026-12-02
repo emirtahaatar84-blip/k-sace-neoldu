@@ -1,0 +1,15 @@
+# Üretilen dosyalar depoya girmez; komutlar hepsini yeniden yazar.
+engine/node_modules/
+# render çıktıları: videolar, kontrol kareleri, kontak sayfaları
+stories/*/out/
+# ses işaretleri (render.mjs yazar) ve miks dosyaları (mix.py yazar)
+stories/*/audio/
+# ham AI Studio indirmeleri; miks voice/satir/ içindeki kırpılmış satırları kullanır
+stories/*/voice/aistudio/
+# videolar yalnızca ornek/ içinde
+*.mp4
+!ornek/*.mp4
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
