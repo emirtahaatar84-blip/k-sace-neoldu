@@ -20,9 +20,9 @@ export function hook(g, t, u) {
   K.motes(g, 4, 46, t, [0, 0, W, H], '#ffb3c7', .45, 3.2, [4, -12]);
   const k = pop(t, 0, .6, 1.4), s = 1 + .1 * b;
   g.save(); g.translate(cx, cy); g.scale(s * k, s * k); g.translate(-cx, -cy); drawHeart(g, cx, cy, 330); g.restore();
-  say(g, 'Kalbin şu an atıyor.', cx, 860, t, .9, 4.4);
-  say(g, 'Sen bunu okurken de.', cx, 860, t, 4.6, 7.4);
-  say(g, 'Hiç sormadan.', cx, 860, t, 7.6, u.dur + 1, { fill: C.cyan });
+  say(g, 'Kalbin şu an atıyor.', cx, 860, t, .7, 2.3);
+  say(g, 'Sen bunu izlerken de.', cx, 860, t, 2.3, 4.0);
+  say(g, 'Hiç sormadan, hiç izin istemeden.', cx, 860, t, 4.0, u.dur + 1, { fill: C.cyan, size: 58 });
   return { vig: .3, vigColor: '#04021a' };
 }
 
@@ -41,7 +41,7 @@ export function gun(g, t, u) {
     const x = 960 + (i - 5.5) * 112; g.save(); g.translate(x, 735); g.scale(k * (1 + .12 * b), k * (1 + .12 * b)); g.translate(-x, -735); drawHeart(g, x, 735, 78); g.restore();
   }
   const chips = ['70 atış / dakika', '× 60 dakika', '× 24 saat'];
-  chips.forEach((c, i) => K.tag(g, c, 960 + (i - 1) * 440, 905, { size: 38, bg: [C.violet, C.violet2, C.ink][i], k: pop(t, 4.4 + i * .35, .3) }));
+  chips.forEach((c, i) => K.tag(g, c, 960 + (i - 1) * 440, 905, { size: 38, bg: [C.violet, C.violet2, C.ink][i], k: pop(t, 1.3 + i * .45, .3) }));
   return { vig: 0 };
 }
 
@@ -51,7 +51,7 @@ export function kan(g, t, u) {
   K.backdrop(g, C.night, C.night); glow(g, 560, 560, 520, C.red, .16);
   K.motes(g, 8, 36, t, [0, 0, W, H], '#ffb3c7', .35, 3, [3, -9]);
   // a tank that fills while the number climbs
-  const fillK = eout(seg(t, .6, 5.5)), x0 = 330, x1 = 770, y0 = 240, y1 = 880, lvl = y1 - (y1 - y0) * fillK;
+  const fillK = eout(seg(t, 1.2, 5.2)), x0 = 330, x1 = 770, y0 = 240, y1 = 880, lvl = y1 - (y1 - y0) * fillK;
   const tank = P.rrect(x0, y0, x1 - x0, y1 - y0, 46);
   fill(g, tank, rgba('#ffffff', .09));
   K.clipTo(g, tank, g => {
@@ -61,11 +61,11 @@ export function kan(g, t, u) {
     g.lineTo(x1 + 10, y1 + 10); g.closePath(); g.fillStyle = rgba('#a3123a', .65); g.fill();
   });
   K.tag(g, 'Günde', 1180, 290, { size: 46, bg: C.pink, k: pop(t, .2) });
-  const v = Math.round(7200 * eout(seg(t, .6, 5.5)) / 10) * 10, s = K.num(v);
+  const v = Math.round(7200 * eout(seg(t, 1.2, 5.2)) / 10) * 10, s = K.num(v);
   const w = mono(g, '7.200', 0, 0, { size: 230, draw: false });
   mono(g, s, 1180 - w / 2 + w, 520, { size: 230, fill: '#ffffff', align: 'right' });
-  K.text(g, 'litre kan', 1180, 640, { size: 84, weight: 800, fill: C.cyan, alpha: pop(t, 4.6) });
-  K.text(g, 'pompalar.', 1180, 740, { size: 64, weight: 700, fill: '#ffd1dc', alpha: pop(t, 5.4) });
+  K.text(g, 'litre kan', 1180, 640, { size: 84, weight: 800, fill: C.cyan, alpha: pop(t, 4.3) });
+  K.text(g, 'pompalar.', 1180, 740, { size: 64, weight: 700, fill: '#ffd1dc', alpha: pop(t, 5.1) });
   K.tag(g, '5 litre / dakika × 1.440 dakika', 1180, 880, { size: 34, bg: C.violet2, k: pop(t, 6.4, .3) });
   return { vig: .35, vigColor: '#04021a' };
 }
@@ -74,7 +74,7 @@ export function kan(g, t, u) {
 export function omur(g, t, u) {
   K.pal.ink = C.ink; K.pal.glow = '#fffbea';
   K.backdrop(g, C.cream, C.cream); tones(g, t, 7);
-  const run = eout(seg(t, .5, 9.3)) , total = 2943360000, v = Math.floor(total * run);
+  const run = eout(seg(t, .5, 6.0)), total = 2943360000, v = Math.floor(total * run);
   K.tag(g, 'Bir ömür boyu', 960, 140, { size: 46, bg: C.pink, k: pop(t, .1) });
   const s = K.num(v), w = mono(g, K.num(total), 0, 0, { size: 150, draw: false });
   mono(g, s, 960 + w / 2, 400, { size: 150, align: 'right' });
@@ -85,7 +85,7 @@ export function omur(g, t, u) {
   for (const a of [0, 20, 40, 60, 80]) { const x = X0 + (X1 - X0) * a / 80; fill(g, P.circle(x, Y, 11), C.cream); K.text(g, String(a), x, Y + 66, { size: 40, weight: 700, fill: C.ink }); }
   const hx = X0 + (X1 - X0) * run, b = beat(t); g.save(); g.translate(hx, Y - 84); g.scale(1 + .14 * b, 1 + .14 * b); g.translate(-hx, -(Y - 84)); drawHeart(g, hx, Y - 84, 100); g.restore();
   K.text(g, `${Math.floor(age)} yaş`, 960, 850, { size: 56, weight: 800, fill: C.ink, alpha: pop(t, 1) });
-  K.tag(g, '≈ 2,9 milyar', 960, 975, { size: 52, bg: C.ink, k: pop(t, 10.1, .34) * OUT(t, u) });
+  K.tag(g, '≈ 2,9 milyar', 960, 975, { size: 52, bg: C.ink, k: pop(t, 5.9, .34) });
   return { vig: 0 };
 }
 
@@ -102,8 +102,8 @@ export function sinyal(g, t, u) {
   for (let i = 1; i < pts.length; i++) { const p = pts[i], q = pts[i - 1], al = Math.max(0, p[2]); if (al <= 0 || Math.abs(p[0] - head) > 900 && p[0] > head) continue;
     if (p[0] > head) continue; g.strokeStyle = rgba(C.mint, .15 + .85 * al); g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(p[0], p[1]); g.stroke(); }
   const hy = Y - 230 * ecg((((head) % cyc) + cyc) % cyc / cyc); glow(g, head, hy, 90, C.mint, .8); fill(g, P.circle(head, hy, 11), '#ffffff');
-  say(g, 'Uyurken de çalışır.', 960, 820, t, .5, 4.2);
-  say(g, 'Mola yok. Tatil yok.', 960, 820, t, 4.4, u.dur + 1, { fill: C.cyan });
+  say(g, 'Uyurken de çalışır.', 960, 820, t, .5, 2.4);
+  say(g, 'Mola yok. Tatil yok.', 960, 820, t, 2.4, u.dur + 1, { fill: C.cyan });
   return { vig: .3, vigColor: '#04021a' };
 }
 
