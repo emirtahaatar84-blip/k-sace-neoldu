@@ -13,16 +13,18 @@ const args = Object.fromEntries(process.argv.slice(3).map(a => a.replace(/^--/, 
 const story = process.argv[2] || 'durmuyorsun';
 const SD = path.join(here, '..', 'stories', story), OUT = path.join(SD, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const scale = +(args.scale || 1);
+const vert = args.format === 'vertical';                       // --format=vertical -> 1080x1920 (Shorts / Reels)
+const enc = args.enc === 'nvenc' ? ['-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', String(args.cq || 18), '-b:v', '0'] : ['-c:v', 'libx264', '-preset', 'slow', '-crf', String(args.crf || 16)];   // --enc=nvenc: GPU encode
 const CHROME = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
 
 const { server, port } = await startServer();
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 0,
-  args: ['--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-gpu-rasterization', '--hide-scrollbars', '--force-device-scale-factor=1'] });
+  args: ['--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--enable-gpu-rasterization', '--hide-scrollbars', '--force-device-scale-factor=1'] });
 const page = await browser.newPage();
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.text()); });
 await page.setViewport({ width: 960, height: 540 });
-await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}`, { waitUntil: 'load' });
+await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}${vert ? '&format=vertical' : ''}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready, { timeout: 120000 });
 const meta = await page.evaluate(() => window.__meta);
 fs.mkdirSync(path.join(SD, 'audio'), { recursive: true });
@@ -36,22 +38,22 @@ const grab = async t => {
 if (args.stills) {
   const times = args.stills.split(',').map(Number);
   const dir = path.join(OUT, 'stills'); fs.mkdirSync(dir, { recursive: true });
-  const files = [];
+  const files = [], CW = vert ? 360 : 640, CH = vert ? 640 : 360;
   for (const t of times) { const f = path.join(dir, `s_${t.toFixed(2)}.png`); fs.writeFileSync(f, await grab(t)); files.push(f); }
   const cols = Math.min(files.length, +(args.cols || 3)), rows = Math.ceil(files.length / cols);
   const inputs = files.flatMap(f => ['-i', f]);
-  const lay = files.map((_, i) => `${(i % cols) * 640}_${Math.floor(i / cols) * 360}`).join('|');
+  const lay = files.map((_, i) => `${(i % cols) * CW}_${Math.floor(i / cols) * CH}`).join('|');
   const sheet = path.join(OUT, args.name || 'stills.jpg');
-  const scaleF = files.map((_, i) => `[${i}:v]scale=640:360[v${i}]`).join(';');
-  const filt = files.length === 1 ? `[0:v]scale=640:360` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
+  const scaleF = files.map((_, i) => `[${i}:v]scale=${CW}:${CH}[v${i}]`).join(';');
+  const filt = files.length === 1 ? `[0:v]scale=${CW}:${CH}` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filt, '-q:v', '3', sheet]);
   console.log('sheet', sheet);
 } else {
   const FPS = meta.FPS, from = +(args.from || 0), to = +(args.to || meta.DUR), N = Math.round((to - from) * FPS);
-  const name = args.name || meta.NAME + (scale !== 1 ? `_x${scale}` : '');
+  const name = args.name || meta.NAME + (vert ? '_dikey' : '') + (scale !== 1 ? `_x${scale}` : '');
   const silent = path.join(OUT, name + '_video.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(args.crf || 16), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+    ...enc, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t1 = Date.now();
   for (let i = 0; i < N; i++) {
     const buf = await grab(from + i / FPS);
