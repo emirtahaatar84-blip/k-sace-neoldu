@@ -200,8 +200,17 @@ export function tag(g, s, x, y, o = {}) {
 
 // ---------------------------------------------------------------- finish: what lies over the whole frame
 let grainCv = null;
+let bloomCv = null;
+// bloom: blur a bright-pass copy of the finished frame and add it back with 'screen'. Flat vector + soft light = the house look, without muddy mid-tones.
+function bloom(g, amount, size) {
+  const cv = g.canvas, w = Math.max(16, cv.width >> 2), h = Math.max(9, cv.height >> 2);
+  if (!bloomCv) bloomCv = document.createElement('canvas'); if (bloomCv.width !== w) { bloomCv.width = w; bloomCv.height = h; }
+  const b = bloomCv.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, w, h); b.filter = 'brightness(0.78) contrast(2.6) saturate(1.25)'; b.drawImage(cv, 0, 0, w, h); b.filter = 'none';
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = amount; g.filter = `blur(${size * cv.height / 1080}px)`; g.drawImage(bloomCv, 0, 0, cv.width, cv.height); g.restore();
+}
 export function finish(g, look = {}, frame = 0) {
-  const { grain = 0, vig = 0, vigColor = '#05021a' } = look;
+  const { grain = 0, vig = 0, vigColor = '#05021a', bloom: bl = 0, bloomSize = 26 } = look;
+  if (bl > 0) bloom(g, bl, bloomSize);
   if (vig > 0) vignette(g, vig, vigColor);
   if (grain > 0) {
     if (!grainCv) {
