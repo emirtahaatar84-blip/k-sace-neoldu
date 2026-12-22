@@ -4,7 +4,7 @@ import { P, fill, stroke, solid, glow, rgba, mix, dark, lite, seg, smooth, eout,
 import { person } from '/engine/src/figure.js';
 import { C, KAAN, phone, phoneHold, OUT } from './ortak.js';
 
-function sofa(g) {
+export function sofa(g) {
   const S = { fill: '#e8336d', dk: '#9c1c66', lt: '#ff6a8f' };
   solid(g, P.rrect(300, 380, 560, 330, 60), { fill: S.dk, dark: [0, 10, dark(S.dk, .25)] });
   for (const cx of [326, 574]) solid(g, P.rrect(cx, 402, 252, 220, 44), { fill: S.fill, dark: [9, 9, mix(S.fill, S.dk, .6)], lite: [-5, -6, S.lt] });

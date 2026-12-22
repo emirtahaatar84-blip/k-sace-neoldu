@@ -64,3 +64,27 @@ export function street(g, t, scroll, o = {}) {
   K.motes(g, 6, 30, t, [0, 0, W, H], '#bfe8ff', .25, 2.5, [-6, -4]);
 }
 export const OUT = (t, u) => 1 - seg(t, u.dur - .3, u.dur);
+
+// a cream FACT card: flat, labelled. k 0..1 fades it in; returns the y offset for its content.
+export function factCard(g, k, o = {}) {
+  const { x = 260, y = 130, w = 1400, h = 820, label = 'GERÇEK OLAYDA' } = o, dy = (1 - k) * 40;
+  g.save(); g.globalAlpha *= k; fill(g, P.rrect(x, y + dy, w, h, 44), C.cream); K.tag(g, label, x + w / 2, y + 85 + dy, { size: 44, bg: C.ink, k: 1 }); g.restore(); return dy;
+}
+export const chips = (g, names, x0, y, step, t, t0, dy = 0) => names.forEach((s, i) => K.tag(g, s, x0 + i * step, y + dy, { size: 36, bg: [C.violet2, C.violet, C.ink][i % 3], k: pop(t, t0 + i * .3, .3) }));
+// a one-line caption that pops in and goes
+export function cap(g, s, x, y, t, a, b, o = {}) { const k = pop(t, a, .34, 1.5), off = 1 - seg(t, b - .25, b); if (k <= 0 || off <= 0) return; g.save(); g.globalAlpha *= Math.min(1, k) * off; K.text(g, s, x, y + (1 - Math.min(1, k)) * 26, { size: 84, weight: 800, fill: '#ffffff', ...o }); g.restore(); }
+// a flat landmark that scrolls along the street: kind = 'wall' | 'party' | 'embassy'. x = left edge, base = ground y
+export function landmark(g, kind, x, base, t) {
+  const W0 = 520, col = '#2a2290', col2 = '#352bb0', flag = (fx, fy, c) => { fill(g, P.pill(fx, fy, fx, fy - 190, 8), '#0f0b3f'); fill(g, P.poly([[fx + 4, fy - 190], [fx + 90 + 6 * Math.sin(t * 3), fy - 168], [fx + 4, fy - 144]], 4), c); };
+  if (kind === 'wall') { fill(g, P.rrect(x, base - 170, W0, 170, 6), col); for (let i = 0; i < 9; i++) fill(g, P.rrect(x + 10 + i * 56, base - 196, 36, 30, 4), col2); fill(g, P.rrect(x + 380, base - 330, 100, 330, 8), col2); fill(g, P.rrect(x + 366, base - 360, 128, 40, 8), col); flag(x + 60, base - 170, C.pink); }
+  if (kind === 'party') { fill(g, P.rrect(x + 20, base - 300, W0 - 40, 300, 10), col); fill(g, P.rrect(x, base - 330, W0, 40, 8), col2); for (let i = 0; i < 6; i++) fill(g, P.rrect(x + 50 + i * 74, base - 250, 30, 250, 6), col2); fill(g, P.rrect(x + 215, base - 110, 90, 110, [30, 30, 0, 0]), '#0f0b3f'); flag(x + W0 / 2, base - 330, C.yellow); }
+  if (kind === 'embassy') { fill(g, P.rrect(x, base - 210, W0, 210, 10), col); fill(g, P.rrect(x + 160, base - 150, 200, 150, [90, 90, 0, 0]), col2); fill(g, P.rrect(x + 215, base - 100, 90, 100, [40, 40, 0, 0]), '#0f0b3f'); for (let i = 0; i < 6; i++) fill(g, P.rrect(x + 20 + i * 14, base - 200, 6, 200, 3), '#0f0b3f'); flag(x + 80, base - 210, C.cyan); flag(x + 440, base - 210, C.mint); }
+}
+// tone on tone on the cream ground: big flat discs a step darker than the ground, drifting slowly
+export function tones(g, t, seed = 1) {
+  const cols = ['#fbf2a8', '#f6e88a', '#f6c962'];
+  for (let i = 0; i < 6; i++) {
+    const r = 140 + 190 * hash(seed, i), x = W * hash(seed, i + 9) + 30 * wob(t, .06 + .02 * i, i), y = H * hash(seed, i + 19) + 24 * wob(t, .05 + .02 * i, i * 2);
+    fill(g, P.circle(x, y, r), rgba(cols[i % 3], .55));
+  }
+}
