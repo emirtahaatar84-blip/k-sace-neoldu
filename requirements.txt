@@ -1,3 +1,4 @@
 # Python 3.10+
 # engine/audio/mix.py (voice placement, synthesized score and sound effects, loudness)
 numpy
+yt-dlp   # araclar/indir.py (YouTube altyazı/ses/video indirme, yalnızca kendi bilgisayarınızda)

@@ -10,3 +10,13 @@ Then read `STIL_KITABI.md` and the reports in `analiz/` (above all `analiz/gorse
 - Setup: `cd engine && npm install`, `pip install -r requirements.txt`, ffmpeg and Google Chrome (or set `CHROME_PATH`).
 - Never draw the reference channel's characters (birds, ducks) or its logo; build your own figures with `engine/src/figure.js`.
 - Reply to the user in their language (usually Turkish).
+
+## YouTube'dan altyazı / ses / video indirme (yerelde)
+
+Kullanıcı bir YouTube bağlantısı verip içeriğine bakmamı isterse (bu araç kullanıcının kendi bilgisayarında çalışır; bulut oturumunda YouTube engelli olabilir):
+
+```bash
+python araclar/indir.py <link> --mod altyazi   # altyazı (.srt) + düz metin (.txt), sonra metni oku
+python araclar/indir.py <link> --mod ses|video|hepsi
+```
+Çıktı `indirilenler/<video kimliği>/` altına yazılır. Önce `altyazi` modunu dene; metni okuyup özetle. Giriş/bot hatasında `--tarayici chrome` ekle. Yalnızca kullanıcının erişim hakkı olan içerik için kullan.
