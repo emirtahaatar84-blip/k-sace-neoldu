@@ -20,13 +20,16 @@ import argparse, json, pathlib, re, shutil, subprocess, sys
 
 
 def yt_dlp_komutu():
-    if shutil.which('yt-dlp'):
-        return ['yt-dlp']
-    try:
+    try:                                            # önce bu Python'un (sanal ortamın) güncel yt-dlp'si
         import yt_dlp  # noqa: F401
-        return [sys.executable, '-m', 'yt_dlp']
+        komut = [sys.executable, '-m', 'yt_dlp']
     except ImportError:
-        sys.exit('yt-dlp kurulu değil. En kolayı:  bash araclar/indir.sh  (sanal ortamı kendisi kurar)')
+        if not shutil.which('yt-dlp'):
+            sys.exit('yt-dlp kurulu değil. En kolayı:  bash araclar/indir.sh  (sanal ortamı kendisi kurar)')
+        komut = ['yt-dlp']
+    if shutil.which('node'):                        # YouTube için bir JavaScript çalıştırıcı lazım; node varsa onu kullan
+        komut += ['--js-runtimes', 'node']
+    return komut
 
 
 def kimlik(link):
@@ -91,8 +94,11 @@ def main():
     else:
         kod = calistir(temel + ['-f', 'bv*[height<=1080]+ba/b[height<=1080]/b', '--merge-output-format', 'mp4', '--write-info-json'] + altyazi + [a.link])
     if kod != 0:
-        print('\nİndirme başarısız. YouTube giriş/bot doğrulaması istediyse şunu deneyin:  --tarayici chrome   (yt-dlp güncel mi? pip install -U yt-dlp)')
-        sys.exit(kod)
+        if a.mod == 'altyazi' and list(out.glob('*.srt')):
+            print('\nUyarı: bazı altyazılar indirilemedi (ör. 429 = YouTube hız sınırı, birkaç dakika sonra tekrar deneyin). İnenlerle devam ediliyor.')
+        else:
+            print('\nİndirme başarısız. YouTube giriş/bot doğrulaması istediyse şunu deneyin:  --tarayici chrome   (ya da bir süre bekleyip tekrar deneyin)')
+            sys.exit(kod)
 
     srtler = sorted(out.glob('*.srt'))
     for s in srtler:
