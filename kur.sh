@@ -16,7 +16,7 @@ for c in "$CH" /usr/bin/google-chrome /usr/bin/google-chrome-stable /usr/bin/chr
 
 echo "2) Bağımlılıklar"
 (cd engine && npm install --no-audit --no-fund >/dev/null 2>&1) && ok "npm install (engine)" || bad "npm install başarısız: cd engine && npm install"
-python3 -m pip install -q -r requirements.txt 2>/dev/null && ok "pip: numpy" || bad "pip install -r requirements.txt başarısız (venv kullanmayı deneyin: python3 -m venv .venv && . .venv/bin/activate)"
+{ [ -x .venv/bin/python ] || python3 -m venv .venv 2>/dev/null; } && .venv/bin/python -m pip install -q -r requirements.txt 2>/dev/null && ok "Python paketleri .venv içine kuruldu (numpy, yt-dlp). Kullanım: .venv/bin/python ..." || bad "sanal ortam kurulamadı: sudo apt install python3-venv python3-full  (sonra bash kur.sh)"
 
 echo "3) GPU kodlama (NVENC)"
 if command -v nvidia-smi >/dev/null; then ok "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -1)"; else printf '  [uyari] nvidia-smi yok: NVIDIA sürücüsü kurulu görünmüyor (GPU kodlama olmaz, render yine çalışır)\n'; fi

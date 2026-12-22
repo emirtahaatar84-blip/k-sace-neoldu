@@ -2,18 +2,18 @@
 """indir.py : bir YouTube bağlantısından altyazı, ses ya da video indirir (yt-dlp ile, kendi bilgisayarınızda).
 
 Kullanım:
-  python araclar/indir.py                       # soruları sorar
-  python araclar/indir.py <link> --mod altyazi  # yalnızca altyazı (.srt) + düz metin (.txt)
-  python araclar/indir.py <link> --mod ses      # yalnızca ses (.mp3)
-  python araclar/indir.py <link> --mod video    # video (.mp4, en çok 1080p)
-  python araclar/indir.py <link> --mod hepsi    # video + altyazı + düz metin + bilgi.json
+  bash araclar/indir.sh                       # soruları sorar
+  bash araclar/indir.sh <link> --mod altyazi  # yalnızca altyazı (.srt) + düz metin (.txt)
+  bash araclar/indir.sh <link> --mod ses      # yalnızca ses (.mp3)
+  bash araclar/indir.sh <link> --mod video    # video (.mp4, en çok 1080p)
+  bash araclar/indir.sh <link> --mod hepsi    # video + altyazı + düz metin + bilgi.json
 
 Seçenekler:
   --dil tr,en          altyazı dilleri (varsayılan tr,en). Önce kanalın kendi altyazısı, yoksa otomatik altyazı denenir.
   --klasor yol         çıktı klasörü (varsayılan: indirilenler/<video kimliği>/)
   --tarayici chrome    YouTube "giriş yap / bot değilsin" derse tarayıcınızın çerezlerini kullanır (firefox, edge, ...)
 
-Gerekenler: pip install yt-dlp   ve   ffmpeg (ses/video birleştirme ve .mp3 için).
+Gerekenler: yt-dlp (bash araclar/indir.sh kendisi kurar) ve ffmpeg (ses/video birleştirme ve .mp3 için).
 Yalnızca izleme/inceleme hakkınız olan içerik için kullanın; YouTube hizmet şartlarına ve telif haklarına uyun.
 """
 import argparse, json, pathlib, re, shutil, subprocess, sys
@@ -26,7 +26,7 @@ def yt_dlp_komutu():
         import yt_dlp  # noqa: F401
         return [sys.executable, '-m', 'yt_dlp']
     except ImportError:
-        sys.exit('yt-dlp kurulu değil. Kurmak için:  pip install -U yt-dlp')
+        sys.exit('yt-dlp kurulu değil. En kolayı:  bash araclar/indir.sh  (sanal ortamı kendisi kurar)')
 
 
 def kimlik(link):

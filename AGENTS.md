@@ -16,7 +16,7 @@ Then read `STIL_KITABI.md` and the reports in `analiz/` (above all `analiz/gorse
 Kullanıcı bir YouTube bağlantısı verip içeriğine bakmamı isterse (bu araç kullanıcının kendi bilgisayarında çalışır; bulut oturumunda YouTube engelli olabilir):
 
 ```bash
-python araclar/indir.py <link> --mod altyazi   # altyazı (.srt) + düz metin (.txt), sonra metni oku
-python araclar/indir.py <link> --mod ses|video|hepsi
+bash araclar/indir.sh <link> --mod altyazi   # altyazı (.srt) + düz metin (.txt), sonra metni oku
+bash araclar/indir.sh <link> --mod ses|video|hepsi
 ```
 Çıktı `indirilenler/<video kimliği>/` altına yazılır. Önce `altyazi` modunu dene; metni okuyup özetle. Giriş/bot hatasında `--tarayici chrome` ekle. Yalnızca kullanıcının erişim hakkı olan içerik için kullan.
