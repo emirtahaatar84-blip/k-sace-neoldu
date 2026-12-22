@@ -49,9 +49,10 @@ export function draw(g, t, u) {
     fill(g, P.rrect(300, 150 + dy, 1320, 780, 44), C.cream);
     K.tag(g, 'GERÇEK OLAYDA', 960, 235 + dy, { size: 44, bg: C.ink, k: 1 });
     K.text(g, 'Talimatlar, sosyal medyadaki', 960, 380 + dy, { size: 62, weight: 800, fill: C.ink }); K.text(g, 'iş ilanlarıyla iletildi.', 960, 460 + dy, { size: 62, weight: 800, fill: C.pink });
-    K.text(g, 'Ödeme, kripto para uygulamalarıyla yapıldı.', 960, 580 + dy, { size: 46, weight: 700, fill: C.violet2, alpha: pop(t, S[5] + 1.2, .3) });
-    K.text(g, 'Haberlere göre, şüphelilerin ifadesi.', 960, 650 + dy, { size: 36, weight: 600, fill: '#5a4aa8', alpha: pop(t, S[6] + .4, .3) });
-    ['NTV', 'Milliyet', 'TRT Haber'].forEach((s, i) => K.tag(g, s, 700 + i * 260, 790 + dy, { size: 38, bg: [C.violet2, C.violet, C.ink][i], k: pop(t, S[6] + 1.6 + i * .3, .3) }));
+    K.text(g, 'Ödeme, kripto para uygulamalarıyla yapıldı.', 960, 570 + dy, { size: 46, weight: 700, fill: C.violet2, alpha: pop(t, S[6] + .1, .3) });
+    K.text(g, 'Şüphelilerin ifadesi olarak aktarılıyor.', 960, 640 + dy, { size: 36, weight: 600, fill: '#5a4aa8', alpha: pop(t, S[6] + 3.4, .3) });
+    K.text(g, 'Tutuklu yargılanacaklar. Kesinleşmiş mahkeme kararı yok.', 960, 710 + dy, { size: 36, weight: 700, fill: C.pink, alpha: pop(t, S[6] + 6.0, .3) });
+    ['NTV', 'Milliyet', 'TRT Haber'].forEach((s, i) => K.tag(g, s, 700 + i * 260, 790 + dy, { size: 38, bg: [C.violet2, C.violet, C.ink][i], k: pop(t, S[6] + 8.6 + i * .3, .3) }));
     g.restore();
   }
   g.fillStyle = rgba('#04021a', 1 - OUT(t, u)); g.fillRect(0, 0, W, H);
